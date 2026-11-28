@@ -1,80 +1,115 @@
 jQuery(function($){
 
-    let progressTimer;
+    let rafId = null;
+    let lastTime = 0;
+    let isRunning = false;
+
     let currentVal = 0;
+    let direction = 1; // 1 is right and -1 is left
     let randomNum = 0;
     let winMargin = 15;
+    let speedPerSec = 35;
 
     function getRandomTarget(){
+        let minStart = 10;
         let maxStart = 95 - winMargin;
-        return Math.floor(Math.random() * (maxStart - 10 + 1)) + 10;
+        return Math.floor(Math.random() * (maxStart - minStart + 1)) + minStart;
+    }
+
+    function setIndicatorPosition(bar, val){
+        bar.find(".ui-progressbar-value").css({display: "block", "width": val + "%"});
     }
 
     function initBars(group){
         randomNum = getRandomTarget();
         let winEnd = randomNum + winMargin;
+
+        const p2 = group.find(".progressbar2");
+        if(!p2.find(".lose-img").length){
+            p2.append('<img class="lose-img" src="./img/lose-image.png" alt="">');
+        }
+        if(!p2.find(".win-zone").length){
+            p2.append('<img class="win-zone" src="./img/win-image.png" alt="">');
+        }
+
         group.find(".progressbar").progressbar({ value: 0 });
-        group.find(".progressbar2").progressbar({ value: randomNum }).css({
+        p2.progressbar({ value: randomNum }).css({
             "--win-start": randomNum + "%",
-            "--win-end" : winEnd + "%"
+            "--win-end": winEnd + "%"
         });
     }
 
     initBars($(".group").first());
 
     function startLoop(group){
-        var minVal = 0;
-        var maxVal = 100;
-        currentVal = minVal;
-        var step = 1;
-        var direction = 1;
-        var speed = 40;
+        const bar = group.find(".progressbar");
+        currentVal = 0;
+        direction = 1;
+        isRunning = true;
+        lastTime = performance.now();
+        bar.removeClass("is-reversing");
+        setIndicatorPosition(bar, currentVal);
 
-        var bar = group.find(".progressbar");
+        if (rafId) cancelAnimationFrame(rafId);
 
-        clearInterval(progressTimer);
+        function tick(now){
+            if (!isRunning) return;
 
-        progressTimer = setInterval(function(){
-            currentVal += (step * direction);
+            const dt = (now - lastTime) / 1000; //seconds elapsed
+            lastTime = now;
 
-            if (currentVal >= maxVal){
-                currentVal = maxVal;
+            currentVal += direction * speedPerSec * dt;
+
+            if (currentVal >= 100){
+                currentVal = 100;
                 direction = -1;
                 bar.addClass("is-reversing");
-            } else if (currentVal <= minVal){
-                currentVal = minVal;
+            } else if (currentVal <= 0) {
+                currentVal = 0;
                 direction = 1;
                 bar.removeClass("is-reversing");
             }
 
-            bar.progressbar("value", currentVal);
-        }, speed);
+            setIndicatorPosition(bar, currentVal);
+            rafId = requestAnimationFrame(tick);
+        }
+
+        rafId = requestAnimationFrame(tick);
     }
 
     $(document).on("click", ".js-start", function(e){
         e.stopPropagation();
+        if (isRunning) return;
         let currentGroup = $(this).closest(".group");
-        startLoop(currentGroup);
         $(this).hide();
+        startLoop(currentGroup);
     });
 
     $(document).on("click", function(){
-        if (progressTimer){
-            clearInterval(progressTimer);
-            progressTimer = null;
-            if (currentVal >= randomNum && currentVal <= randomNum + winMargin){
-                alert("winner");
-                let newGroup = $(".group").first().clone();
-                newGroup.find(".progressbar", ".progressbar2").removeClass("ui-progressbar ui-widget ui-widget-content ui-corner-all is-reversing")
-                .removeAttr("role aria-valuemin aria-valuemax aria-valuenow").empty();
+        if (!isRunning) return;
+        isRunning = false;
 
-                newGroup.find(".js-start").show();
-                newGroup.insertAfter(".group:last");
-                initBars(newGroup);
-            } else {
-                alert("loser");
-                $(".js-start").last().show();
-            }
+        if(rafId){
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+
+        const winStart = randomNum;
+        const winEnd = randomNum + winMargin;
+        const won = currentVal >= winStart && currentVal <= winEnd;
+
+        if (won){
+            alert("winner");
+            const newGroup = $(".group").first().clone();
+            newGroup.find(".progressbar, .progressbar2").removeClass("ui-progressbar ui-widget ui-widget-content ui-corner-all is-reversing")
+            .removeAttr("role aria-valuemin aria-valuemax aria-valuenow").empty();
+
+            newGroup.find(".js-start").show();
+            newGroup.insertAfter(".group:last");
+            initBars(newGroup);
+        } else {
+            alert("loser");
+            $(".group").last().find(".js-start").show();
         }
     });
 
