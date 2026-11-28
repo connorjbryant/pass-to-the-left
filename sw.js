@@ -13,14 +13,23 @@ var CACHE_NAME = APP_PREFIX + VERSION
 self.addEventListener('fetch', function(e){
     console.log('Fetch request : ' + e.request.url);
     e.respondWith(
-        caches.match(e.request).then(function (request){
-            if (request) {
-                console.log('Cached: ' + e.request.url);
-                return request
-            } else {
-                console.log('File not cached: ' + e.request.url);
-                return fetch(e.request)
+        fetch(e.request, { cache: 'no-cache' })
+        .then(response => {
+            if (response.ok) {
+                const copy = response.clone();
+
+                caches.open(CACHE_NAME)
+                .then(cache => cache.put(e.request, copy))
+                .catch(console.error);
             }
+
+            return response;
+        })
+        .catch(async() => {
+            const cache = await caches.open(CACHE_NAME);
+            const cached = await cache.match(e.request);
+
+            return cached || Response.error();
         })
     )
 })

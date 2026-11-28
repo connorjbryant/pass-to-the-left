@@ -20,11 +20,13 @@
     </section>
 
     <script>
-        if (navigator.serviceWorker) {
+        if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register (
                 '/pass-to-the-left/sw.js',
-                {scope: '/pass-to-the-left/'}
-            )
+                {scope: '/pass-to-the-left/', updateViaCache: 'none'}
+            ).then(registration => {
+                registration.update();
+            }).catch(console.error);
         }
     </script>
     <script src="js/jquery-4.0.0.min.js"></script>
