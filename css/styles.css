@@ -52,6 +52,10 @@ h1 {
     transition: none;
 }
 
+.progressbar.is-stopped .ui-progressbar-value::after {
+    background-image: url('../img/200.gif');
+}
+
 .progressbar.is-reversing .ui-progressbar-value::after {
     transform: scaleX(-1);
 }

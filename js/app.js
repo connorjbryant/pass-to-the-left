@@ -42,12 +42,13 @@ jQuery(function($){
     initBars($(".group").first());
 
     function startLoop(group){
+        activeGroup = group;
         const bar = group.find(".progressbar");
         currentVal = 0;
         direction = 1;
         isRunning = true;
         lastTime = performance.now();
-        bar.removeClass("is-reversing");
+        bar.removeClass("is-reversing is-stopped");
         setIndicatorPosition(bar, currentVal);
 
         if (rafId) cancelAnimationFrame(rafId);
@@ -77,15 +78,7 @@ jQuery(function($){
         rafId = requestAnimationFrame(tick);
     }
 
-    $(document).on("click", ".js-start", function(e){
-        e.stopPropagation();
-        if (isRunning) return;
-        let currentGroup = $(this).closest(".group");
-        $(this).hide();
-        startLoop(currentGroup);
-    });
-
-    $(document).on("click", function(){
+    function stopLoop(){
         if (!isRunning) return;
         isRunning = false;
 
@@ -94,6 +87,10 @@ jQuery(function($){
             rafId = null;
         }
 
+        if (activeGroup){
+            activeGroup.find(".progressbar").addClass("is-stopped");
+        }
+        
         const winStart = randomNum;
         const winEnd = randomNum + winMargin;
         const won = currentVal >= winStart && currentVal <= winEnd;
@@ -110,6 +107,29 @@ jQuery(function($){
         } else {
             alert("loser");
             $(".group").last().find(".js-start").show();
+        }
+    }
+
+    $(document).on("click", ".js-start", function(e){
+        e.stopPropagation();
+        if (isRunning) return;
+        let currentGroup = $(this).closest(".group");
+        $(this).hide();
+        startLoop(currentGroup);
+    });
+
+    $(document).on("click", function(e){
+        if ($(e.target).closest(".js-start").length) return;
+        stopLoop();
+    });
+
+    $(document).on("keydown", function(e){
+        if (e.repeat) return;
+        if (e.key === " " || e.code === "Space" || e.key === "Enter"){
+            if (isRunning){
+                e.preventDefault();
+                stopLoop();
+            }
         }
     });
 
