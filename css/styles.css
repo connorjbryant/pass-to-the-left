@@ -72,7 +72,9 @@ h1 {
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: fill;
+    background-repeat: repeat-x;
+    background-position: left top;
+    background-size: auto 192px;
     image-rendering: crisp-edges;
     image-rendering: pixelated;
     pointer-events: none;
@@ -80,16 +82,54 @@ h1 {
 
 .progressbar2 .lose-img {
     z-index: 1;
+    background-image: url('../img/lose-image.png');
 }
 
 .progressbar2 .win-zone {
     z-index: 2;
+    background-image: url('../img/win-image.png');
     clip-path: inset(
         0
         calc(100% - var(--win-end, 85%))
         0
         var(--win-start, 70%)
     );
+}
+
+/* .progressbar2.is-won .lose-img {
+    background-image: url("../img/200.gif");
+    background-repeat: repeat-x;
+    background-size: auto 100%;
+    clip-path: inset(
+        0
+        calc(100% - var(--win-end, 85%))
+        0
+        0
+    );
+}
+
+.progressbar2.is-won .win-zone {
+    background-image: url("../img/200.gif");
+    background-repeat: repeat-x;
+    background-size: auto 100%;
+} */
+
+.progressbar2 .win-segment {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.progressbar2 .win-segment.is-gif-active {
+    background-image: url("../img/200.gif");
+    background-repeat: repeat-x;
+    background-position: left top;
+    background-size: auto 100%;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
 }
 
 .progressbar2 .ui-progressbar-value {
