@@ -8,7 +8,8 @@ jQuery(function($){
 
     let currentVal = 0;
     let direction = 1; // 1 is right and -1 is left
-    let randomNum = 0;
+    let currentWinStart = 0;
+    let currentWinEnd = 0;
     let winMargin = 15;
     let speedPerSec = 35;
 
@@ -63,8 +64,6 @@ jQuery(function($){
     }
 
     function initBars(group){
-        randomNum = getRandomTarget();
-
         const p2 = group.find(".progressbar2");
         if(!p2.find(".lose-img").length){
             p2.append('<div class="lose-img"></div>');
@@ -75,15 +74,16 @@ jQuery(function($){
 
         const rawStart = getRandomTarget();
         const snapped = snapWinRangeToTiles(p2, rawStart, winMargin, 192);
-        randomNum = snapped.startPct;
-        const winEnd = snapped.endPct;
+        
+        currentWinStart = snapped.startPct;
+        currentWinEnd = snapped.endPct;
 
-        buildWinSegments(p2, randomNum, winEnd);
+        buildWinSegments(p2, currentWinStart, currentWinEnd);
 
         group.find(".progressbar").progressbar({ value: 0 });
-        p2.removeClass("is-won").progressbar({ value: randomNum }).css({
-            "--win-start": randomNum + "%",
-            "--win-end": winEnd + "%"
+        p2.removeClass("is-won").progressbar({ value: currentWinStart }).css({
+            "--win-start": currentWinStart + "%",
+            "--win-end": currentWinEnd + "%"
         });
     }
 
@@ -151,9 +151,7 @@ jQuery(function($){
             activeGroup.find(".progressbar").addClass("is-stopped");
         }
         
-        const winStart = randomNum;
-        const winEnd = randomNum + winMargin;
-        const won = currentVal >= winStart && currentVal <= winEnd;
+        const won = currentVal >= currentWinStart && currentVal <= currentWinEnd;
 
         if (won){
             isAdvancing = true;
@@ -168,7 +166,7 @@ jQuery(function($){
                 orderedIndices.push(i);
             }
 
-            const tileWidthPx = 192;
+            const tileWidthPx = 144;
             orderedIndices.forEach((segIndex, stepIdx) => {
                 const timerId = setTimeout(() => {
                     const foundSeg = p2.find(".win-segment").eq(segIndex);
@@ -202,6 +200,7 @@ jQuery(function($){
     }
 
     $(document).on("click", ".js-start", function(e){
+        e.preventDefault();
         e.stopPropagation();
         if (isRunning || isAdvancing) return;
         let currentGroup = $(this).closest(".group");
@@ -211,6 +210,7 @@ jQuery(function($){
 
     $(document).on("click", function(e){
         if ($(e.target).closest(".js-start").length) return;
+        if (!isRunning || isAdvancing) return;
         stopLoop();
     });
 
