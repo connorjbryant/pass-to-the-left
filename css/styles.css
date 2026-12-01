@@ -125,8 +125,8 @@ h1 {
 
 .progressbar2 .win-segment.is-gif-active {
     background-image: url("../img/200.gif");
-    background-repeat: repeat-x;
-    background-position: left top;
+    background-repeat: space;
+    background-position: center center;
     background-size: auto 100%;
     image-rendering: crisp-edges;
     image-rendering: pixelated;

@@ -44,9 +44,26 @@ jQuery(function($){
         }
     }
 
+    function snapWinRangeToTiles(p2, winStartPct, winMarginPct, tileWidthPx){
+        const barWidthPx = p2.width();
+        if (!barWidthPx || !tileWidthPx){
+            return {
+                startPct: winStartPct,
+                endPct: Math.min(100, winStartPct + winMarginPct)
+            };
+        }
+
+        const tilePct = (tileWidthPx / barWidthPx) * 100;
+        const minTiles = Math.max(1, Math.round(winMarginPct / tilePct));
+        const maxStartTile = Math.max(1, Math.floor(95 / tilePct) - minTiles);
+        const startTile = Math.floor(Math.random() * (maxStartTile + 1));
+        const startPct = Math.min(85, Math.max(5, startTile * tilePct));
+        const endPct = Math.min(100, startPct + (minTiles * tilePct));
+        return { startPct, endPct };
+    }
+
     function initBars(group){
         randomNum = getRandomTarget();
-        let winEnd = randomNum + winMargin;
 
         const p2 = group.find(".progressbar2");
         if(!p2.find(".lose-img").length){
@@ -55,6 +72,11 @@ jQuery(function($){
         if(!p2.find(".win-zone").length){
             p2.append('<div class="win-zone"></div>');
         }
+
+        const rawStart = getRandomTarget();
+        const snapped = snapWinRangeToTiles(p2, rawStart, winMargin, 192);
+        randomNum = snapped.startPct;
+        const winEnd = snapped.endPct;
 
         buildWinSegments(p2, randomNum, winEnd);
 
@@ -146,9 +168,15 @@ jQuery(function($){
                 orderedIndices.push(i);
             }
 
+            const tileWidthPx = 192;
             orderedIndices.forEach((segIndex, stepIdx) => {
                 const timerId = setTimeout(() => {
                     const foundSeg = p2.find(".win-segment").eq(segIndex);
+
+                    if (stepIdx === 0 && foundSeg.outerWidth() < tileWidthPx){
+                        return;
+                    }
+
                     foundSeg.addClass("is-gif-active");
                 }, 500 * stepIdx);
 
