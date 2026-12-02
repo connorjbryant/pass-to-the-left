@@ -132,6 +132,10 @@ h1 {
     image-rendering: pixelated;
 }
 
+.progressbar2 .win-segment.is-gif-final {
+    background-image: url("../img/chef.gif");
+}
+
 .progressbar2 .ui-progressbar-value {
     display: none !important;
 }

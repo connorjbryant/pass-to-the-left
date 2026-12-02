@@ -27,8 +27,22 @@ jQuery(function($){
         p2.find(".win-segment").remove();
 
         const stepSize = 15;
+        const ranges = [];
+
         for (let left = 0; left < winEnd; left += stepSize){
             const right = Math.min(left + stepSize, winEnd);
+            ranges.push({ left, right });
+        }
+
+        if (ranges.length < 2){
+            const effectiveEnd = Math.max(winEnd, 30);
+            const mid = effectiveEnd / 2;
+            ranges.length = 0;
+            ranges.push({ left: 0, right: mid });
+            ranges.push({ left: mid, right: effectiveEnd });
+        }
+
+        ranges.forEach(({ left, right }) => {
             const width = right - left;
             const isWinZone = left >= winStart;
 
@@ -42,7 +56,7 @@ jQuery(function($){
             }
 
             p2.append(seg);
-        }
+        });
     }
 
     function snapWinRangeToTiles(p2, winStartPct, winMarginPct, tileWidthPx){
@@ -134,7 +148,7 @@ jQuery(function($){
         revealTimers = [];
         if(group){
             group.find(".progressbar2").removeClass("is-won");
-            group.find(".win-segment").removeClass("is-gif-active");
+            group.find(".win-segment").removeClass("is-gif-active is-gif-final");
         }
     }
 
@@ -166,7 +180,8 @@ jQuery(function($){
                 orderedIndices.push(i);
             }
 
-            const tileWidthPx = 144;
+            const lastStepIdx = orderedIndices.length - 1;
+            const tileWidthPx = 288;
             orderedIndices.forEach((segIndex, stepIdx) => {
                 const timerId = setTimeout(() => {
                     const foundSeg = p2.find(".win-segment").eq(segIndex);
@@ -176,6 +191,10 @@ jQuery(function($){
                     }
 
                     foundSeg.addClass("is-gif-active");
+
+                    if(stepIdx === lastStepIdx){
+                        foundSeg.addClass("is-gif-final");
+                    }
                 }, 500 * stepIdx);
 
                 revealTimers.push(timerId);
