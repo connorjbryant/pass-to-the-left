@@ -2,17 +2,18 @@ h1 {
     color: red;
 }
 
-#progressbar {
+.progressbar {
     position: relative;
     overflow: hidden;
-    height: 200px;
+    aspect-ratio: 600 / 200; /* 3:1 proportion */
 }
 
 .progressbar.ui-progressbar {
     position: relative;
     overflow: visible;
     width: 100%;
-    height: 200px;
+    aspect-ratio: 600 / 200;
+    min-height: 120px;
     background:
         radial-gradient(black 3px, transparent 4px),
         radial-gradient(black 3px, transparent 4px),
@@ -27,7 +28,7 @@ h1 {
 .progressbar .ui-progressbar-value {
     display: block !important;
     position: relative;
-    height: 200px;
+    height: 100%;
     margin: 0;
     padding: 0;
     border: none;
@@ -37,15 +38,15 @@ h1 {
 .progressbar .ui-progressbar-value::after {
     content: "";
     position: absolute;
-    right: -72px; /* half of 144ox so chef horizonal center line matches with bar edge */
+    right: -12%; /* percentage of bar that keeps chef in same place */
     bottom: 0;
     z-index: 5;
-    width: 144px;
-    height: 192px;
+    width: 290px;
+    height: 96%;
     background-repeat: no-repeat;
     background-position: center bottom; /* sits cleanly on the floor */
     background-image: url('../img/chef.gif');
-    background-size: 144px 192px;
+    background-size: contain;
     image-rendering: crisp-edges;
     image-rendering: pixelated;
     /* animation: walkCycle 0.6s steps(1) infinite; */
@@ -64,28 +65,40 @@ h1 {
     position: relative;
     overflow: hidden;
     width: 100%;
-    height: 192px;
+    aspect-ratio: 600 / 192; /* 3.125:1 proportion */
+    min-height: 115px;
 }
 
-.progressbar2 .lose-img, .progressbar2 .win-zone {
+.progressbar2 .lose-img, .progressbar2 .win-zone, .progressbar2 .win-segment.is-gif-active {
+    background-repeat: space;
+    background-position: center center;
+    background-size: auto 100%;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+.progressbar2 .win-segment.is-gif-final {
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: auto 100%;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+.progressbar2 .lose-img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    background-repeat: repeat-x;
-    background-position: left top;
-    background-size: auto 192px;
-    image-rendering: crisp-edges;
-    image-rendering: pixelated;
-    pointer-events: none;
-}
-
-.progressbar2 .lose-img {
     z-index: 1;
     background-image: url('../img/lose-image.png');
 }
 
 .progressbar2 .win-zone {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 2;
     background-image: url('../img/win-image.png');
     clip-path: inset(
@@ -125,11 +138,6 @@ h1 {
 
 .progressbar2 .win-segment.is-gif-active {
     background-image: url("../img/200.gif");
-    background-repeat: space;
-    background-position: center center;
-    background-size: auto 100%;
-    image-rendering: crisp-edges;
-    image-rendering: pixelated;
 }
 
 .progressbar2 .win-segment.is-gif-final {
