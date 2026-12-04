@@ -1,5 +1,16 @@
 jQuery(function($){
 
+    const loseImage = "img/lose-image.png";
+    const winImage = "img/win-image.png";
+    const revealImage = "img/200.gif";
+    const finalImage = "img/chef.gif";
+    const tileAspectRatio = 1.5; // Should be actual width of lose-image.png divided by its height
+
+    [loseImage, winImage, revealImage, finalImage].forEach(src => {
+        const img = new Image();
+        img.src = src;
+    });
+
     let rafId = null;
     let lastTime = 0;
     let isRunning = false;
@@ -13,92 +24,88 @@ jQuery(function($){
     let winMargin = 15;
     let speedPerSec = 35;
 
-    function getRandomTarget(){
-        let minStart = 10;
-        let maxStart = 95 - winMargin;
-        return Math.floor(Math.random() * (maxStart - minStart + 1)) + minStart;
-    }
-
     function setIndicatorPosition(bar, val){
         bar.find(".ui-progressbar-value").css({display: "block", "width": val + "%"});
     }
 
-    function buildWinSegments(p2, winStart, winEnd){
-        p2.find(".win-segment").remove();
+    function updateWinRange(p2){
+        const winningTiles = p2.find(".is-win-target");
 
-        const stepSize = 15;
-        const ranges = [];
+        if(!winningTiles.length) return;
 
-        for (let left = 0; left < winEnd; left += stepSize){
-            const right = Math.min(left + stepSize, winEnd);
-            ranges.push({ left, right });
-        }
+        const firstRect = winningTiles.first().get(0).getBoundingClientRect();
 
-        if (ranges.length < 2){
-            const effectiveEnd = Math.max(winEnd, 30);
-            const mid = effectiveEnd / 2;
-            ranges.length = 0;
-            ranges.push({ left: 0, right: mid });
-            ranges.push({ left: mid, right: effectiveEnd });
-        }
+        const lastRect = winningTiles.last().get(0).getBoundingClientRect();
 
-        ranges.forEach(({ left, right }) => {
-            const width = right - left;
-            const isWinZone = left >= winStart;
+        const trackRect = p2.find(".tile-track").get(0).getBoundingClientRect();
 
-            const seg = $('<div class="win-segment"></div>').css({
-                left: left + "%",
-                width: width + "%"
-            });
+        currentWinStart = (
+            (firstRect.left - trackRect.left) / trackRect.width
+        ) * 100;
 
-            if (isWinZone){
-                seg.addClass("is-win-target");
-            }
-
-            p2.append(seg);
-        });
+        currentWinEnd = (
+            (lastRect.right - trackRect.left) / trackRect.width
+        ) * 100;
     }
 
-    function snapWinRangeToTiles(p2, winStartPct, winMarginPct, tileWidthPx){
-        const barWidthPx = p2.width();
-        if (!barWidthPx || !tileWidthPx){
-            return {
-                startPct: winStartPct,
-                endPct: Math.min(100, winStartPct + winMarginPct)
-            };
+    function buildTiles(p2){
+        p2.find(".tile-track").remove();
+
+        const barWidth = p2.width();
+        const barHeight = p2.height();
+
+        const tileWidth = barHeight * tileAspectRatio;
+        const tileCount = Math.max(3, Math.floor(barWidth / tileWidth));
+        const track = $('<div class="tile-track"></div>');
+
+        p2.append(track);
+
+        // Create individual images
+        for(let i = 0; i < tileCount; i++){
+            const tile = $('<div class="game-tile"></div>');
+
+            const img = $("<img>", {
+                src: loseImage,
+                alt: ""
+            })
+
+            tile.append(img);
+            track.append(tile);
         }
 
-        const tilePct = (tileWidthPx / barWidthPx) * 100;
-        const minTiles = Math.max(1, Math.round(winMarginPct / tilePct));
-        const maxStartTile = Math.max(1, Math.floor(95 / tilePct) - minTiles);
-        const startTile = Math.floor(Math.random() * (maxStartTile + 1));
-        const startPct = Math.min(85, Math.max(5, startTile * tilePct));
-        const endPct = Math.min(100, startPct + (minTiles * tilePct));
-        return { startPct, endPct };
+        const tiles = track.find(".game-tile");
+
+        // Determine number of tiles should be winners
+        const winTileCount = Math.min(tileCount, Math.max(1, Math.round(tileCount * winMargin / 100)));
+
+        // Randomly select first winning tile
+        const firstWinIndex = Math.floor(
+            Math.random() * (tileCount - winTileCount + 1)
+        );
+
+        const lastWinIndex = firstWinIndex + winTileCount - 1;
+
+        // Change images inside winning range
+        tiles.slice(firstWinIndex, lastWinIndex + 1).addClass("is-win-target").find("img").attr('src', winImage);
+
+        // Get rendered positions
+        updateWinRange(p2);
     }
 
     function initBars(group){
         const p2 = group.find(".progressbar2");
-        if(!p2.find(".lose-img").length){
-            p2.append('<div class="lose-img"></div>');
-        }
-        if(!p2.find(".win-zone").length){
-            p2.append('<div class="win-zone"></div>');
-        }
-
-        const rawStart = getRandomTarget();
-        const snapped = snapWinRangeToTiles(p2, rawStart, winMargin, 192);
         
-        currentWinStart = snapped.startPct;
-        currentWinEnd = snapped.endPct;
-
-        buildWinSegments(p2, currentWinStart, currentWinEnd);
-
-        group.find(".progressbar").progressbar({ value: 0 });
-        p2.removeClass("is-won").progressbar({ value: currentWinStart }).css({
-            "--win-start": currentWinStart + "%",
-            "--win-end": currentWinEnd + "%"
+        group.find(".progressbar").progressbar({
+            value: 0
         });
+
+        p2.removeClass("is-won").progressbar({
+            value: 0
+        });
+
+        buildTiles(p2);
+
+        p2.progressbar("value", currentWinStart);
     }
 
     initBars($(".group").first());
@@ -106,6 +113,7 @@ jQuery(function($){
     function startLoop(group){
         if (isRunning || isAdvancing) return;
         activeGroup = group;
+        updateWinRange(group.find(".progressbar2"));
         const bar = group.find(".progressbar");
         currentVal = 0;
         direction = 1;
@@ -148,7 +156,16 @@ jQuery(function($){
         revealTimers = [];
         if(group){
             group.find(".progressbar2").removeClass("is-won");
-            group.find(".win-segment").removeClass("is-gif-active is-gif-final");
+            group.find(".game-tile").each(function(){
+                const tile = $(this);
+
+                tile.find("img").attr(
+                    "src",
+                    tile.hasClass("is-win-target") ? winImage : loseImage
+                );
+
+                tile.removeClass("is-gif-active is-gif-final");
+            })
         }
     }
 
@@ -174,44 +191,54 @@ jQuery(function($){
             clearRevealTimers(currentGroup);
             p2.addClass("is-won");
 
-            const segments = p2.find(".win-segment");
-            const orderedIndices = [];
-            for (let i = segments.length - 1; i >= 0; i--){
-                orderedIndices.push(i);
-            }
+            const tiles = p2.find(".game-tile");
 
-            const lastStepIdx = orderedIndices.length - 1;
-            const tileWidthPx = 288;
-            orderedIndices.forEach((segIndex, stepIdx) => {
+            // Find last image in winning range
+            const lastWinIndex = tiles.index(
+                tiles.filter(".is-win-target").last()
+            );
+
+            // Select every image from winning range back to the beginning in reverse
+            const orderedTiles = tiles.slice(0, lastWinIndex + 1).get().reverse();
+
+            orderedTiles.forEach((element, stepIdx) => {
                 const timerId = setTimeout(() => {
-                    const foundSeg = p2.find(".win-segment").eq(segIndex);
+                    const tile = $(element);
 
-                    if (stepIdx === 0 && foundSeg.outerWidth() < tileWidthPx){
-                        return;
-                    }
+                    const isFinal = stepIdx === orderedTiles.length - 1;
 
-                    foundSeg.addClass("is-gif-active");
+                    tile.addClass("is-gif-active");
 
-                    if(stepIdx === lastStepIdx){
-                        foundSeg.addClass("is-gif-final");
+                    tile.find("img").attr("src", isFinal ? finalImage : revealImage);
+
+                    if(isFinal){
+                        tile.addClass("is-gif-final");
                     }
                 }, 500 * stepIdx);
 
                 revealTimers.push(timerId);
             });
 
-            const totalDelay = 500 * orderedIndices.length + 400;
-            // alert("winner");
+            const totalDelay = 500 * orderedTiles.length + 400;
+
             setTimeout(() => {
                 const newGroup = $(".group").first().clone();
-                newGroup.find(".progressbar, .progressbar2").removeClass("ui-progressbar ui-widget ui-widget-content ui-corner-all is-reversing is-stopped is-won")
-                .removeAttr("role aria-valuemin aria-valuemax aria-valuenow").empty();
+
+                newGroup.find(".progressbar, .progressbar2").removeClass(
+                    "ui-progressbar ui-widget " +
+                    "ui-widget-content ui-corner-all " +
+                    "is-reversing is-stopped is-won"
+                ).removeAttr("role aria-valuemin aria-valuemax aria-valuenow").empty();
 
                 newGroup.find(".js-start").show();
+
                 newGroup.insertAfter(".group:last");
+
                 initBars(newGroup);
+
                 isAdvancing = false;
             }, totalDelay);
+            
         } else {
             alert("loser");
             $(".group").last().find(".js-start").show();
@@ -241,6 +268,12 @@ jQuery(function($){
                 stopLoop();
             }
         }
+    });
+
+    $(window).on("resize", function(){
+        const group = activeGroup && isRunning ? activeGroup : $(".group").last();
+
+        updateWinRange(group.find(".progressbar2"));
     });
 
 });
