@@ -113,3 +113,57 @@ h1 {
     width: 100%;
     height: 100%;
 }
+
+.game-dialog.ui-dialog {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-sizing: border-box;
+    background: white;
+    display: flex;
+    flex-direction: column;
+}
+
+.game-dialog .ui-dialog-titlebar { /* Maybe hide this */
+    background: #f2f2f2;
+    color: black;
+}
+
+.game-dialog .ui-dialog-titlebar-close {
+    display: none;
+}
+
+.game-dialog .ui-dialog-content {
+    color: black;
+    flex: 1;
+    height: auto !important;
+    min-height: 0 !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow: auto;
+    box-sizing: border-box;
+}
+
+.game-dialog .dialog-heading {
+    color: black;
+}
+
+.game-dialog .dialog-description {
+    color: black;
+}
+
+.game-dialog .js-start {
+    background-color: #a4a4a4;
+    color: black;
+}

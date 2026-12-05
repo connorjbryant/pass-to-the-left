@@ -28,7 +28,11 @@ jQuery(function($){
         modal: true,
         resizable: false,
         draggable: false,
-        closeOnEscape: false
+        closeOnEscape: false,
+        width: "100%",
+        classes: {
+            "ui-dialog": "game-dialog"
+        }
     });
 
     function setIndicatorPosition(bar, val){
