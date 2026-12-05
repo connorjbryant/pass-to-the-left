@@ -76,11 +76,14 @@ jQuery(function($){
         const tiles = track.find(".game-tile");
 
         // Determine number of tiles should be winners
-        const winTileCount = Math.min(tileCount, Math.max(1, Math.round(tileCount * winMargin / 100)));
+        const winTileCount = Math.min(tileCount - 1, Math.max(1, Math.round(tileCount * winMargin / 100)));
+
+        const minWinIndex = 1;
+        const maxWinIndex = tiles.length - winTileCount;
 
         // Randomly select first winning tile
-        const firstWinIndex = Math.floor(
-            Math.random() * (tileCount - winTileCount + 1)
+        const firstWinIndex = minWinIndex + Math.floor(
+            Math.random() * (maxWinIndex - minWinIndex + 1)
         );
 
         const lastWinIndex = firstWinIndex + winTileCount - 1;
