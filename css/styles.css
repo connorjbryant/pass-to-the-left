@@ -70,7 +70,25 @@ h1 {
 }
 
 .progressbar.is-stopped .ui-progressbar-value::after {
-    background-image: url('../img/200.gif');
+    display: none;
+}
+
+.progressbar .chef-drop-animation {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    transform: translateX(50%);
+    z-index: 5;
+    width: clamp(100px, 30vw, 290px);
+    height: 96%;
+    object-fit: contain;
+    object-position: center bottom;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.progressbar.progressbar.is-reversing .chef-drop-animation {
+    transform: translateX(50%) scaleX(-1);
 }
 
 .progressbar.is-reversing .ui-progressbar-value::after {

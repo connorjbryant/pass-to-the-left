@@ -7,7 +7,7 @@ jQuery(function($){
     const finalImage = "img/chef.gif";
     const tileAspectRatio = 1.5; // Should be actual width of lose-image.png divided by its height
 
-    [loseImage, winImage, revealImage, finalImage].forEach(src => {
+    [loseImage, winImage, revealImage, finalImage, "img/chef-drop.gif"].forEach(src => {
         const img = new Image();
         img.src = src;
     });
@@ -23,7 +23,7 @@ jQuery(function($){
     let winningRanges = [];
     const minTargets = 1;
     const maxTargets = 3;
-    const hitPause = 500;
+    const hitPause = 1500;
     let speedPerSec = 35;
 
     $("#dialog").dialog({
@@ -166,6 +166,7 @@ jQuery(function($){
         }
         isRunning = true;
         lastTime = performance.now();
+        bar.find(".chef-drop-animation").remove();
         bar.removeClass("is-stopped");
         bar.toggleClass("is-reversing", direction === -1);
         setIndicatorPosition(bar, currentVal);
@@ -235,7 +236,19 @@ jQuery(function($){
 
         const p2 = currentGroup.find(".progressbar2");
 
-        currentGroup.find(".progressbar").addClass("is-stopped");
+        const bar = currentGroup.find(".progressbar");
+
+        bar.find(".chef-drop-animation").remove();
+
+        const dropAnimation = $("<img>", {
+            class: "chef-drop-animation",
+            src: `img/chef-drop.gif?t=${Date.now()}`,
+            alt: ""
+        });
+
+        bar.find(".ui-progressbar-value").append(dropAnimation);
+
+        bar.addClass("is-stopped");
 
         updateWinRange(p2);
 
@@ -322,7 +335,7 @@ jQuery(function($){
                 // Smoothly scroll to newly created group
                 $("html, body").animate({
                     scrollTop: newGroup.offset().top
-                }, 600).promise().done(function(){
+                }, 2000).promise().done(function(){
                     isAdvancing = false;
 
                     $("#dialog").dialog("option", "title", "Next Round");
