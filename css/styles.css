@@ -67,7 +67,7 @@ h1 {
     overflow: hidden;
     width: 100%;
     aspect-ratio: 600 / 192; /* 3.125:1 proportion */
-    min-height: 200px;
+    min-height: 210px;
 }
 
 .progressbar2 .tile-track {
