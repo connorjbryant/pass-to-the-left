@@ -1,6 +1,8 @@
 jQuery(function($){
 
     let score = 0;
+    let targetIndices = [];
+    let targetPosition = 0;
     const loseImage = "img/lose-image.png";
     const winImage = "img/win-image.png";
     const revealImage = "img/200.gif";
@@ -261,18 +263,19 @@ jQuery(function($){
 
             hitTile.addClass("is-visited");
 
-            hitTile.find("img").attr("src", revealImage);
-
             updateWinRange(p2);
 
             targetPosition++;
 
             if(targetPosition < targetIndices.length){
-                revealNextTarget(p2);
 
                 isAdvancing = true;
 
                 setTimeout(() => {
+                    hitTile.find("img").attr("src", revealImage);
+
+                    revealNextTarget(p2);
+
                     isAdvancing = false;
 
                     startLoop(currentGroup, true);
@@ -283,68 +286,71 @@ jQuery(function($){
 
             isAdvancing = true;
 
-            clearRevealTimers(currentGroup);
-
-            p2.addClass("is-won");
-
-            const tiles = p2.find(".game-tile");
-
-            const lastWinIndex = tiles.index(
-                tiles.filter(".is-win-target").last()
-            );
-
-            const orderedTiles = tiles.slice(0, lastWinIndex + 1).get().reverse();
-
-            score++;
-
-            $(".js-score").html(score);
-
-            orderedTiles.forEach((element, stepIdx) => {
-                const timerId = setTimeout(() => {
-                    const tile = $(element);
-
-                    const isFinal = stepIdx === orderedTiles.length - 1;
-
-                    tile.addClass("is-gif-active");
-
-                    tile.find("img").attr("src", isFinal ? finalImage : revealImage);
-
-                    if(isFinal){
-                        tile.addClass("is-gif-final");
-                    }
-                }, 500 * stepIdx);
-
-                revealTimers.push(timerId);
-            });
-
-            const totalDelay = 500 * orderedTiles.length + 400;
-
             setTimeout(() => {
-                const newGroup = $(".group").first().clone();
+                clearRevealTimers(currentGroup);
 
-                newGroup.find(".progressbar, .progressbar2").removeClass(
-                    "ui-progressbar ui-widget " +
-                    "ui-widget-content ui-corner-all " +
-                    "is-reversing is-stopped is-won"
-                ).removeAttr("role aria-valuemin aria-valuemax aria-valuenow").empty();
 
-                newGroup.insertAfter(".group:last");
+                p2.addClass("is-won");
 
-                initBars(newGroup);
+                const tiles = p2.find(".game-tile");
 
-                // Smoothly scroll to newly created group
-                $("html, body").animate({
-                    scrollTop: newGroup.offset().top
-                }, 2000).promise().done(function(){
-                    isAdvancing = false;
+                const lastWinIndex = tiles.index(
+                    tiles.filter(".is-win-target").last()
+                );
 
-                    $("#dialog").dialog("option", "title", "Next Round");
-                    $("#dialog .dialog-heading").text("Great Job!");
-                    $("#dialog .dialog-description").text("Get ready for next round");
-                    $("#dialog .js-start").text("Continue");
-                    $("#dialog").dialog("open");
+                const orderedTiles = tiles.slice(0, lastWinIndex + 1).get().reverse();
+
+                score++;
+
+                $(".js-score").html(score);
+
+                orderedTiles.forEach((element, stepIdx) => {
+                    const timerId = setTimeout(() => {
+                        const tile = $(element);
+
+                        const isFinal = stepIdx === orderedTiles.length - 1;
+
+                        tile.addClass("is-gif-active");
+
+                        tile.find("img").attr("src", isFinal ? finalImage : revealImage);
+
+                        if(isFinal){
+                            tile.addClass("is-gif-final");
+                        }
+                    }, 500 * stepIdx);
+
+                    revealTimers.push(timerId);
                 });
-            }, totalDelay);    
+
+                const totalDelay = 500 * orderedTiles.length + 400;
+
+                setTimeout(() => {
+                    const newGroup = $(".group").first().clone();
+
+                    newGroup.find(".progressbar, .progressbar2").removeClass(
+                        "ui-progressbar ui-widget " +
+                        "ui-widget-content ui-corner-all " +
+                        "is-reversing is-stopped is-won"
+                    ).removeAttr("role aria-valuemin aria-valuemax aria-valuenow").empty();
+
+                    newGroup.insertAfter(".group:last");
+
+                    initBars(newGroup);
+
+                    // Smoothly scroll to newly created group
+                    $("html, body").animate({
+                        scrollTop: newGroup.offset().top
+                    }, 2000).promise().done(function(){
+                        isAdvancing = false;
+
+                        $("#dialog").dialog("option", "title", "Next Round");
+                        $("#dialog .dialog-heading").text("Great Job!");
+                        $("#dialog .dialog-description").text("Get ready for next round");
+                        $("#dialog .js-start").text("Continue");
+                        $("#dialog").dialog("open");
+                    });
+                }, totalDelay);    
+            }, hitPause);
         } else {
 
             p2.find(".game-tile").removeClass("is-visited is-win-target").find("img").attr("src", loseImage);
