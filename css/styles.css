@@ -1,4 +1,15 @@
+html, body {
+    overflow-x: clip;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 body {
+    margin: 0;
     background-color: rgb(255, 239, 218);
 }
 
@@ -46,7 +57,7 @@ h1 {
     transform: translateX(50%);
     bottom: 0;
     z-index: 5;
-    width: 290px;
+    width: clamp(100px, 30vw, 290px);
     height: 96%;
     background-repeat: no-repeat;
     background-position: center bottom; /* sits cleanly on the floor */
@@ -106,7 +117,7 @@ h1 {
     image-rendering: pixelated;
 }
 
-.progerssbar2 .ui-progressbar-value {
+.progressbar2 .ui-progressbar-value {
     display: none !important;
 }
 
@@ -173,23 +184,17 @@ h1 {
 }
 
 @media (max-width: 1024px) and (orientation: portrait){
-    .progressbar.ui-progressbar {
-        min-height: 200px;
-        max-height: 200px;
-    }
-    .progressbar2 {
-        min-height: 200px;
-        max-height: 200px;
+    .progressbar.ui-progressbar, .progerssbar2 {
+        aspect-ratio: auto;
+        height: 200px;
+        min-height: 0;
     }
 }
 
 @media (max-width: 1024px) and (orientation: landscape){
-    .progressbar.ui-progressbar {
-        min-height: 140px;
-        max-height: 140px;
-    }
-    .progressbar2 {
-        min-height: 140px;
-        max-height: 140px;
+    .progressbar.ui-progressbar, .progressbar2 {
+        aspect-ratio: auto;
+        height: 140px;
+        min-height: 0;
     }
 }
