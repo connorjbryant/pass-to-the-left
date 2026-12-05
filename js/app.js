@@ -24,6 +24,13 @@ jQuery(function($){
     let winMargin = 15;
     let speedPerSec = 35;
 
+    $("#dialog").dialog({
+        modal: true,
+        resizable: false,
+        draggable: false,
+        closeOnEscape: false
+    });
+
     function setIndicatorPosition(bar, val){
         bar.find(".ui-progressbar-value").css({display: "block", "width": val + "%"});
     }
@@ -233,18 +240,30 @@ jQuery(function($){
                     "is-reversing is-stopped is-won"
                 ).removeAttr("role aria-valuemin aria-valuemax aria-valuenow").empty();
 
-                newGroup.find(".js-start").show();
-
                 newGroup.insertAfter(".group:last");
 
                 initBars(newGroup);
 
-                isAdvancing = false;
+                // Smoothly scroll to newly created group
+                $("html, body").animate({
+                    scrollTop: newGroup.offset().top
+                }, 600).promise().done(function(){
+                    isAdvancing = false;
+
+                    $("#dialog").dialog("option", "title", "Next Round");
+                    $("#dialog .dialog-heading").text("Great Job!");
+                    $("#dialog .dialog-description").text("Get ready for next round");
+                    $("#dialog .js-start").text("Continue");
+                    $("#dialog").dialog("open");
+                });
             }, totalDelay);
             
         } else {
-            alert("loser");
-            $(".group").last().find(".js-start").show();
+            $("#dialog").dialog("option", "title", "Try Again");
+            $("#dialog .dialog-heading").text("Loser");
+            $("#dialog .dialog-description").text("You lost");
+            $("#dialog .js-start").text("Try Again");
+            $("#dialog").dialog("open");
         }
     }
 
@@ -252,8 +271,8 @@ jQuery(function($){
         e.preventDefault();
         e.stopPropagation();
         if (isRunning || isAdvancing) return;
-        let currentGroup = $(this).closest(".group");
-        $(this).hide();
+        let currentGroup = $(".group").last();
+        $("#dialog").dialog("close");
         startLoop(currentGroup);
     });
 
