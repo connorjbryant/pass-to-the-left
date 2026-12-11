@@ -26,7 +26,10 @@ jQuery(function($){
     const minTargets = 1;
     const maxTargets = 3;
     const hitPause = 1500;
-    let speedPerSec = 35;
+    const baseSpeed = 35;
+    const speedIncrease = 5;
+    const maxSpeed = 100;
+    let speedPerSec = baseSpeed;
 
     $("#dialog").dialog({
         modal: true,
@@ -302,6 +305,8 @@ jQuery(function($){
 
                 score++;
 
+                speedPerSec = Math.min(baseSpeed + (score * speedIncrease), maxSpeed);
+
                 $(".js-score").html(score);
 
                 orderedTiles.forEach((element, stepIdx) => {
@@ -367,6 +372,7 @@ jQuery(function($){
             $("#dialog .js-start").text("Try Again");
             $("#dialog").dialog("open");
             score = 0;
+            speedPerSec = baseSpeed;
             $(".js-score").html(score);
         }
     }
