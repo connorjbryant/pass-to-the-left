@@ -25,7 +25,7 @@ jQuery(function($){
     let winningRanges = [];
     const minTargets = 1;
     const maxTargets = 3;
-    const hitPause = 1500;
+    const hitPause = 2000;
     const baseSpeed = 35;
     const speedIncrease = 5;
     const maxSpeed = 100;

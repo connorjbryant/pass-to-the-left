@@ -113,6 +113,7 @@ h1 {
     height: 100%;
     box-sizing: border-box;
     z-index: 1;
+    background-color: aliceblue;
 }
 
 .progressbar2 .game-tile {
