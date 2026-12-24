@@ -6,7 +6,7 @@ jQuery(function($){
     const loseImage = "img/lose-image.png";
     const winImage = "img/win-image.png";
     const revealImage = "img/200.gif";
-    const finalImage = "img/200.gif";
+    const finalImage = "img/final-image.png";
     const tileAspectRatio = 1.5; // Should be actual width of lose-image.png divided by its height
 
     [loseImage, winImage, revealImage, finalImage, "img/chef-drop.gif"].forEach(src => {
