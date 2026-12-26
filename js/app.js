@@ -2,7 +2,10 @@ jQuery(function($){
 
     let score = 0;
     let targetIndices = [];
+    let chosenTables = [];
+    let servesPerTable = 1;
     let targetPosition = 0;
+    let gameTileCount = 0;
     const loseImage = "img/lose-image.png";
     const winImage = "img/win-image.png";
     const revealImage = "img/200.gif";
@@ -23,7 +26,7 @@ jQuery(function($){
     let currentVal = 0;
     let direction = 1; // 1 is right and -1 is left
     let winningRanges = [];
-    const minTargets = 1;
+    const minTargets = 2;
     const maxTargets = 3;
     const hitPause = 2000;
     const baseSpeed = 35;
@@ -49,7 +52,7 @@ jQuery(function($){
     function revealNextTarget(p2){
         if(targetPosition >= targetIndices.length) return;
 
-        p2.find(".game-tile").eq(targetIndices[targetPosition]).addClass("is-win-target").find("img").attr("src", winImage);
+        p2.find(".game-tile").eq(targetIndices[targetPosition]).removeClass("is-visited").addClass("is-win-target").find("img").attr("src", winImage);
 
         updateWinRange(p2);
     }
@@ -92,7 +95,12 @@ jQuery(function($){
         const barHeight = p2.height();
 
         const tileWidth = barHeight * tileAspectRatio;
-        const tileCount = Math.max(3, Math.floor(barWidth / tileWidth));
+        if(gameTileCount === 0){
+            gameTileCount = Math.max(
+                3, Math.floor(barWidth / tileWidth)
+            );
+        }
+        const tileCount = gameTileCount;
         const track = $('<div class="tile-track"></div>');
 
         p2.append(track);
@@ -112,39 +120,87 @@ jQuery(function($){
 
         const tiles = track.find(".game-tile");
 
-        const availableIndices = [];
+        // Select tables only at the beginning of the game
+        if(chosenTables.length === 0){
+            const availableIndices = [];
 
-        for(let i = 0; i < tiles.length; i++){
-            availableIndices.push(i)
+            for(let i = 0; i < tiles.length; i++){
+                availableIndices.push(i);
+            }
+
+            const targetLimit = Math.min(
+                maxTargets,
+                availableIndices.length
+            );
+
+            const targetCount = minTargets + Math.floor(
+                Math.random() * (targetLimit - minTargets + 1)
+            );
+
+            for(let i = 0; i < targetCount; i++){
+                const eligibleIndices = i === 0
+                    ? availableIndices.filter(index => index !== 0)
+                    : availableIndices;
+
+                const randomIndex = Math.floor(
+                    Math.random() * eligibleIndices.length
+                );
+
+                const selectedIndex = eligibleIndices[randomIndex];
+
+                availableIndices.splice(
+                    availableIndices.indexOf(selectedIndex), 1
+                );
+
+                chosenTables.push(selectedIndex);
+            }
         }
 
-        // Determine random targets per round
-        const targetLimit = Math.min(
-            maxTargets,
-            availableIndices.length
-        );
+        // Generate serving sequence for this round
+        targetIndices = [];
 
-        const targetCount = minTargets + Math.floor(
-            Math.random() * (targetLimit - minTargets + 1)
-        );
+        for(let i = 0; i < servesPerTable; i++){
+            targetIndices.push(...chosenTables);
+        }
 
-        // Select winning tiles at random
-        for(let i = 0; i < targetCount; i++){
-            const eligibleIndices = i === 0
-                ? availableIndices.filter(index => index !== 0)
-                : availableIndices;
+        // Add one random bonus target after round one
+        if(servesPerTable > 1){
+            const availableIndices = [];
 
-            const randomIndex = Math.floor(
-                Math.random() * availableIndices.length
+            for(let i = 0; i < tiles.length; i++){
+                availableIndices.push(i);
+            }
+
+            // Prefer tables that are not already selected
+            const bonusIndices = availableIndices.filter(
+                index => !chosenTables.includes(index)
             );
 
-            const selectedIndex = eligibleIndices[randomIndex];
+            const candidates = bonusIndices.length ? bonusIndices : availableIndices;
 
-            availableIndices.splice(
-                availableIndices.indexOf(selectedIndex), 1
-            );
+            const bonusIndex = candidates[
+                Math.floor(Math.random() * candidates.length)
+            ];
 
-            targetIndices.push(selectedIndex);
+            // Find insertion areas without consecutive duplicates
+            const validPositions = [];
+
+            for(let i = 1; i <= targetIndices.length; i++){
+                if(
+                    targetIndices[i - 1] !== bonusIndex &&
+                    targetIndices[i] !== bonusIndex
+                ) {
+                    validPositions.push(i);
+                }
+            }
+
+            if(validPositions.length){
+                const position = validPositions[
+                    Math.floor(Math.random() * validPositions.length)
+                ];
+
+                targetIndices.splice(position, 0, bonusIndex);
+            }
         }
 
         revealNextTarget(p2);
@@ -310,6 +366,7 @@ jQuery(function($){
                 const orderedTiles = tiles.slice(0, lastWinIndex + 1).get().reverse();
 
                 score++;
+                servesPerTable++;
 
                 speedPerSec = Math.min(baseSpeed + (score * speedIncrease), maxSpeed);
 
@@ -366,6 +423,8 @@ jQuery(function($){
 
             p2.find(".game-tile").removeClass("is-visited is-win-target").find("img").attr("src", loseImage);
 
+            servesPerTable = 1;
+            targetIndices = [...chosenTables];
             targetPosition = 0;
 
             revealNextTarget(p2);
