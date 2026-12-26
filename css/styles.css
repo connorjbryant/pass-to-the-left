@@ -251,7 +251,7 @@ h1 {
         overflow: visible;
         object-fit: cover;
         object-position: center;
-        transform: scale(0.8);
+        transform: scale(1);
     }
 }
 
