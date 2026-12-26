@@ -24,8 +24,10 @@ body {
     content: "";
     position: absolute;
     inset: 0;
-    background: url('../img/building-top.jpg');
-    background-repeat: repeat-x;
+    background: url('../img/Pizza_top.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: top;
 }
 
 h1 {
@@ -235,15 +237,12 @@ h1 {
 }
 
 @media (max-width: 1024px) and (orientation: portrait){
-    .background {
-        display: none;
-    }
-
     body {
         min-height: 100dvh;
-        background-image: url('../img/bistro-cafe-restaurant-tables-preview.jpg');
+        background-image: url('../img/Pizza_banner.jpg');
         background-repeat: no-repeat;
         background-position: bottom;
+        background-size: contain;
     }
 
     .progressbar2 .tile-track {
@@ -271,9 +270,6 @@ h1 {
 }
 
 @media (max-width: 1024px) and (orientation: landscape){
-    .background {
-        display: none;
-    }
     .progressbar.ui-progressbar, .progressbar2 {
         aspect-ratio: auto;
         height: 140px;
