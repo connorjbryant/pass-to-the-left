@@ -234,13 +234,18 @@ h1 {
     }
 }
 
-@media (max-width: 1024px){
+@media (max-width: 1024px) and (orientation: portrait){
     .background {
         display: none;
     }
-}
 
-@media (max-width: 1024px) and (orientation: portrait){
+    body {
+        min-height: 100dvh;
+        background-image: url('../img/bistro-cafe-restaurant-tables-preview.jpg');
+        background-repeat: no-repeat;
+        background-position: bottom;
+    }
+
     .progressbar2 .tile-track {
         gap: 1rem;
         overflow: visible;
