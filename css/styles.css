@@ -271,6 +271,9 @@ h1 {
 }
 
 @media (max-width: 1024px) and (orientation: landscape){
+    .background {
+        display: none;
+    }
     .progressbar.ui-progressbar, .progressbar2 {
         aspect-ratio: auto;
         height: 140px;
