@@ -114,7 +114,7 @@ jQuery(function($){
 
         const availableIndices = [];
 
-        for(let i = 1; i < tiles.length; i++){
+        for(let i = 0; i < tiles.length; i++){
             availableIndices.push(i)
         }
 
@@ -130,13 +130,19 @@ jQuery(function($){
 
         // Select winning tiles at random
         for(let i = 0; i < targetCount; i++){
+            const eligibleIndices = i === 0
+                ? availableIndices.filter(index => index !== 0)
+                : availableIndices;
+
             const randomIndex = Math.floor(
                 Math.random() * availableIndices.length
             );
 
-            const selectedIndex = availableIndices.splice(
-                randomIndex, 1
-            )[0];
+            const selectedIndex = eligibleIndices[randomIndex];
+
+            availableIndices.splice(
+                availableIndices.indexOf(selectedIndex), 1
+            );
 
             targetIndices.push(selectedIndex);
         }
