@@ -415,7 +415,7 @@ jQuery(function($){
                     }, 2000).promise().done(function(){
                         isAdvancing = false;
 
-                        $("#dialog").dialog("option", "title", "Next Round");
+                        $("#dialog").dialog("option", "title", "Round " + (score + 1));
                         $("#dialog .dialog-heading").text("Great Job!");
                         $("#dialog .dialog-description").text("Get ready for the next round");
                         $("#dialog .js-start").text("Continue");
@@ -437,7 +437,7 @@ jQuery(function($){
 
             $("#dialog").dialog("option", "title", "Try Again");
             $("#dialog .dialog-heading").text("Loser");
-            $("#dialog .dialog-description").text("You lost");
+            $("#dialog .dialog-description").text("You lost! Better luck next time.");
             $("#dialog .js-start").text("Try Again");
             $("#dialog").dialog("open");
             score = 0;
