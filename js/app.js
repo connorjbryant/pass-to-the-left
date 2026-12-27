@@ -413,7 +413,7 @@ jQuery(function($){
 
                         $("#dialog").dialog("option", "title", "Next Round");
                         $("#dialog .dialog-heading").text("Great Job!");
-                        $("#dialog .dialog-description").text("Get ready for next round");
+                        $("#dialog .dialog-description").text("Get ready for the next round");
                         $("#dialog .js-start").text("Continue");
                         $("#dialog").dialog("open");
                     });

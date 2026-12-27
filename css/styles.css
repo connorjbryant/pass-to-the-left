@@ -6,6 +6,30 @@ html, body {
 *::before,
 *::after {
     box-sizing: border-box;
+    font-family: "Annie Use Your Telescope", cursive;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.game-dialog .ui-dialog-content > * {
+    flex-shrink: 0;
+}
+
+.game-dialog .ui-dialog-titlebar {
+    flex-shrink: 0;
+}
+
+.ui-widget input, .ui-widget select, .ui-widget textarea, .ui-widget button {
+    font-family: "Annie Use Your Telescope", cursive;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.dialog-ui {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+    justify-content: space-evenly;
 }
 
 body {
@@ -31,7 +55,7 @@ body {
 }
 
 h1 {
-    color: red;
+    color: black;
 }
 
 .progressbar {
@@ -199,9 +223,9 @@ h1 {
     min-height: 0 !important;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
-    text-align: center;
+    text-align: left;
     overflow: auto;
     box-sizing: border-box;
 }
@@ -215,8 +239,14 @@ h1 {
 }
 
 .game-dialog .js-start {
-    background-color: #a4a4a4;
     color: black;
+    font-size: 2em;
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+button.js-start {
+    background-color: #f1f1f1 !important;
 }
 
 @media (min-width: 1025px){
