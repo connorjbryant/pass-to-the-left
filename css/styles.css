@@ -95,7 +95,10 @@ h1 {
 
 .mobile-tip {
     background-color: aliceblue;
-    padding: 0.5rem
+    padding-top: 0;
+    padding-right: 0.5rem;
+    padding-bottom: 0;
+    padding-left: 0.5rem;
 }
 
 kdb {
