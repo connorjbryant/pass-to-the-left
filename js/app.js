@@ -368,6 +368,10 @@ jQuery(function($){
                 score++;
                 servesPerTable++;
 
+                if(score === 1){
+                    $(".mobile-tip, .desktop-tip").remove();
+                }
+
                 speedPerSec = Math.min(baseSpeed + (score * speedIncrease), maxSpeed);
 
                 $(".js-score").html(score);
