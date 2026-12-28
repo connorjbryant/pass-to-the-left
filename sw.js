@@ -1,6 +1,6 @@
 var GHPATH = '/pass-to-the-left';
 var APP_PREFIX = 'pl_';
-var VERSION = 'v_3';
+var VERSION = 'v_4';
 var URLS = [
     `${GHPATH}/`,
     `${GHPATH}/index.html`,
@@ -12,12 +12,19 @@ var URLS = [
 
     // Stylesheets
     `${GHPATH}/css/styles.css`,
-    `${GHPATH}/css/jquery-ui.css`,
+    `${GHPATH}/css/jquery-ui.min.css`,
+
+    // Sound effects
+    `${GHPATH}/audio/start.wav`,
+    `${GHPATH}/audio/serve.wav`,
+    `${GHPATH}/audio/success.wav`,
+    `${GHPATH}/audio/round-complete.wav`,
+    `${GHPATH}/audio/game-over.wav`,
 
     // JavaScript
     `${GHPATH}/js/jquery-4.0.0.min.js`,
     `${GHPATH}/js/jquery.mobile-events.min.js`,
-    `${GHPATH}/js/jquery-ui.js`,
+    `${GHPATH}/js/jquery-ui.min.js`,
     `${GHPATH}/js/app.js`,
 
     // Game graphics

@@ -4,6 +4,9 @@ jQuery(function($){
     let highScore = Number(localStorage.getItem("pl_high_score")) || 0;
     let gameOver = false;
 
+    let soundEnabled = localStorage.getItem("pl_sound") !== "off";
+    $(".js-sound-toggle").text(soundEnabled ? "Sound: On" : "Sound: Off");
+
     function updateScores(){
         if(score > highScore){
             highScore = score;
@@ -13,6 +16,24 @@ jQuery(function($){
         $(".js-high-score").text(highScore);
     }
     updateScores();
+    const sounds = {
+        start: new Audio("audio/start.wav"),
+        serve: new Audio("audio/serve.wav"),
+        success: new Audio("audio/success.wav"),
+        roundComplete: new Audio("audio/round-complete.wav"),
+        gameOver: new Audio("audio/game-over.wav")
+    };
+    Object.values(sounds).forEach(sound => {
+        sound.preload = "auto",
+        sound.volume = 0.5
+    });
+    function playSound(name){
+        if(!soundEnabled) return;
+        const sound = sounds[name];
+        if(!sound) return;
+        sound.currentTime = 0;
+        sound.play().catch(console.warn);
+    }
     let targetIndices = [];
     let chosenTables = [];
     let servesPerTable = 1;
@@ -328,6 +349,7 @@ jQuery(function($){
         bar.find(".ui-progressbar-value").append(dropAnimation);
 
         bar.addClass("is-stopped");
+        playSound("serve");
 
         updateWinRange(p2);
 
@@ -350,6 +372,8 @@ jQuery(function($){
 
                 setTimeout(() => {
                     hitTile.find("img").attr("src", revealImage);
+
+                    playSound("success");
 
                     revealNextTarget(p2);
 
@@ -379,6 +403,8 @@ jQuery(function($){
 
                 score++;
                 servesPerTable++;
+
+                playSound("roundComplete");
 
                 updateScores();
 
@@ -458,6 +484,7 @@ jQuery(function($){
             );
             $("#dialog .js-start").text("Try Again");
             gameOver = true;
+            playSound("gameOver");
             updateScores();
             $("#dialog").dialog("open");
         }
@@ -467,6 +494,7 @@ jQuery(function($){
         e.preventDefault();
         e.stopPropagation();
         if (isRunning || isAdvancing) return;
+        playSound("start");
         if(gameOver){
             score = 0;
             speedPerSec = baseSpeed;
@@ -498,6 +526,22 @@ jQuery(function($){
         const group = activeGroup && isRunning ? activeGroup : $(".group").last();
 
         updateWinRange(group.find(".progressbar2"));
+    });
+
+    $(document).on("click", ".js-sound-toggle", function(e){
+        e.stopPropagation();
+        soundEnabled = !soundEnabled;
+
+        localStorage.setItem(
+            "pl_sound",
+            soundEnabled ? "on" : "off"
+        );
+
+        $(this).text(soundEnabled ? "Sound: On" : "Sound: Off");
+
+        if(!soundEnabled){
+            Object.values(sounds).forEach(sound => sound.pause());
+        }
     });
 
 });
