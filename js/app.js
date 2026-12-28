@@ -1,6 +1,18 @@
 jQuery(function($){
 
     let score = 0;
+    let highScore = Number(localStorage.getItem("pl_high_score")) || 0;
+    let gameOver = false;
+
+    function updateScores(){
+        if(score > highScore){
+            highScore = score;
+            localStorage.setItem("pl_high_score", highScore);
+        }
+        $(".js-score").text(score);
+        $(".js-high-score").text(highScore);
+    }
+    updateScores();
     let targetIndices = [];
     let chosenTables = [];
     let servesPerTable = 1;
@@ -368,13 +380,13 @@ jQuery(function($){
                 score++;
                 servesPerTable++;
 
+                updateScores();
+
                 if(score === 1){
                     $(".mobile-tip, .desktop-tip").remove();
                 }
 
                 speedPerSec = Math.min(baseSpeed + (score * speedIncrease), maxSpeed);
-
-                $(".js-score").html(score);
 
                 orderedTiles.forEach((element, stepIdx) => {
                     const timerId = setTimeout(() => {
@@ -409,6 +421,8 @@ jQuery(function($){
 
                     initBars(newGroup);
 
+                    updateScores();
+
                     // Smoothly scroll to newly created group
                     $("html, body").animate({
                         scrollTop: newGroup.offset().top
@@ -436,13 +450,16 @@ jQuery(function($){
             updateWinRange(p2);
 
             $("#dialog").dialog("option", "title", "Try Again");
-            $("#dialog .dialog-heading").text("Loser");
-            $("#dialog .dialog-description").text("You lost! Better luck next time.");
+            $("#dialog .dialog-heading").text("Game Over");
+            $("#dialog .dialog-description").html(
+                "You lost! Better luck next time." +
+                "<p>Final Score: " + score + "</p>" +
+                "<p>High Score: " + highScore + "</p>"
+            );
             $("#dialog .js-start").text("Try Again");
+            gameOver = true;
+            updateScores();
             $("#dialog").dialog("open");
-            score = 0;
-            speedPerSec = baseSpeed;
-            $(".js-score").html(score);
         }
     }
 
@@ -450,6 +467,12 @@ jQuery(function($){
         e.preventDefault();
         e.stopPropagation();
         if (isRunning || isAdvancing) return;
+        if(gameOver){
+            score = 0;
+            speedPerSec = baseSpeed;
+            gameOver = false;
+            updateScores();
+        }
         let currentGroup = $(".group").last();
         $("#dialog").dialog("close");
         startLoop(currentGroup);

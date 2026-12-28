@@ -7,21 +7,21 @@
     <link rel="icon" type="image/x-icon" href="Gants.ico">
     <link rel="canonical" href="https://connorjbryant.github.io/pass-to-the-left">
     <link rel="manifest" href="/pass-to-the-left/manifest.webmanifest">
-    <link rel="stylesheet" href="https://code.jquery.com/ui/1.14.2/themes/base/jquery-ui.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Annie+Use+Your+Telescope&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/jquery-ui.min.css">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
     <div id="dialog" title="Pass To The Left">
         <div class="pizza-oven">
-            <h1>Pass To The Left</h1>
+            <h1 class="dialog-heading">Pass To The Left</h1>
             <h2>You are a waiter who must sling slices of pizzas to your patrons. My Grandpa and Guido's pizza is where I drew inspiration for this game.</h2>
             <div class="dialog-ui">
                 <button class="js-start">Start</button>
                 <h1>Score: <span class="js-score">0</span></h1>
+                <div class="high-score">
+                    <h1>High Score: <span class="js-high-score">0</span></h1>
+                </div>
             </div>
         </div>
         <div class="pizza-board">
@@ -48,7 +48,7 @@
     </script>
     <script src="js/jquery-4.0.0.min.js"></script>
     <script src="js/jquery.mobile-events.min.js"></script>
-    <script src="https://code.jquery.com/ui/1.14.2/jquery-ui.js"></script>
+    <script src="js/jquery-ui.min.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

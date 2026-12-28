@@ -1,17 +1,30 @@
 {
+    "id": "/pass-to-the-left/",
     "name": "Pass To The Left",
     "short_name": "Pass To The Left",
-    "description": "Pass To The Left Game",
+    "description": "Sling slices of pizza in this endless arcade game inspired by family traditions.",
     "scope": "/pass-to-the-left/",
     "start_url": "/pass-to-the-left/",
-    "background-color": "#FFFFFF",
-    "theme-color": "FFFFFF",
+    "background_color": "#FFFFFF",
+    "theme_color": "#FFFFFF",
     "display": "standalone",
+    "orientation": "any",
+    "categories": [
+        "games",
+        "entertainment"
+    ],
     "icons": [
         {
-            "src": "/pass-to-the-left/img/icon.png",
+            "src": "/pass-to-the-left/img/icon-192.png",
             "type": "image/png",
-            "sizes": "700x700"
+            "sizes": "192x192",
+            "purpose": "any"
+        },
+        {
+            "src": "/pass-to-the-left/img/icon-512.png",
+            "type": "image/png",
+            "sizes": "512x512",
+            "purpose": "any"
         }
     ]
 }

@@ -1,17 +1,44 @@
 var GHPATH = '/pass-to-the-left';
 var APP_PREFIX = 'pl_';
-var VERSION = 'v_0';
+var VERSION = 'v_3';
 var URLS = [
     `${GHPATH}/`,
     `${GHPATH}/index.html`,
-    `${GHPATH}/css/styles.css`,
-    `${GHPATH}/img/icon.png`,
-    `${GHPATH}/js/app.js`
-]
+    `${GHPATH}/manifest.webmanifest`,
 
-var CACHE_NAME = APP_PREFIX + VERSION
+    // Fonts
+    `${GHPATH}/fonts/annie-use-your-telescope.woff2`,
+
+    // Stylesheets
+    `${GHPATH}/css/styles.css`,
+    `${GHPATH}/css/jquery-ui.css`,
+
+    // JavaScript
+    `${GHPATH}/js/jquery-4.0.0.min.js`,
+    `${GHPATH}/js/jquery.mobile-events.min.js`,
+    `${GHPATH}/js/jquery-ui.js`,
+    `${GHPATH}/js/app.js`,
+
+    // Game graphics
+    `${GHPATH}/img/icon.png`,
+    `${GHPATH}/img/lose-image.png`,
+    `${GHPATH}/img/win-image.png`,
+    `${GHPATH}/img/final-image.png`,
+    `${GHPATH}/img/chef.gif`,
+    `${GHPATH}/img/chef-drop.gif`,
+    `${GHPATH}/img/200.gif`,
+    `${GHPATH}/img/Pizza_top.png`,
+    `${GHPATH}/img/Pizza_banner.jpg`
+];
+
+var CACHE_NAME = APP_PREFIX + VERSION;
 self.addEventListener('fetch', function(e){
-    console.log('Fetch request : ' + e.request.url);
+    if(e.request.method !== 'GET') return;
+    var url = new URL(e.request.url);
+    if(url.pathname === GHPATH + '/img/chef-drop.gif'){
+        url.searchParams.delete('t');
+    }
+    var cacheKey = url.href;
     e.respondWith(
         fetch(e.request, { cache: 'no-cache' })
         .then(response => {
@@ -19,7 +46,7 @@ self.addEventListener('fetch', function(e){
                 const copy = response.clone();
 
                 caches.open(CACHE_NAME)
-                .then(cache => cache.put(e.request, copy))
+                .then(cache => cache.put(cacheKey, copy))
                 .catch(console.error);
             }
 
@@ -27,35 +54,30 @@ self.addEventListener('fetch', function(e){
         })
         .catch(async() => {
             const cache = await caches.open(CACHE_NAME);
-            const cached = await cache.match(e.request);
+            const cached = await cache.match(cacheKey);
 
             return cached || Response.error();
         })
-    )
-})
+    );
+});
 
 self.addEventListener('install', function(e){
     e.waitUntil(
         caches.open(CACHE_NAME).then(function (cache){
             console.log('Installing cache: ' + CACHE_NAME);
-            return cache.addAll(URLS)
+            return cache.addAll(URLS);
         })
-    )
-})
+    );
+});
 
 self.addEventListener('activate', function(e){
     e.waitUntil(
         caches.keys().then(function(keyList){
-            var cacheWhitelist = keyList.filter(function (key){
-                return key.indexOf(APP_PREFIX)
-            })
-            cacheWhitelist.push(CACHE_NAME);
-            return Promise.all(keyList.map(function (key, i){
-                if (cacheWhitelist.indexOf(key) === -1){
-                    console.log('Deleting cache: ' + keyList[i] );
-                    return caches.delete(keyList[i])
+            return Promise.all(keyList.map(function(key){
+                if(key.indexOf(APP_PREFIX) === 0 && key !== CACHE_NAME){
+                    return caches.delete(key);
                 }
-            }))
+            }));
         })
-    )
-})
+    );
+});
