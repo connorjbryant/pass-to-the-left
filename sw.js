@@ -8,6 +8,7 @@ var URLS = [
 
     // Fonts
     `${GHPATH}/fonts/annie-use-your-telescope.woff2`,
+    `${GHPATH}/fonts/OFL.txt`,
 
     // Stylesheets
     `${GHPATH}/css/styles.css`,
