@@ -1,7 +1,7 @@
 {
-    "name": "Worming Around",
-    "short_name": "WormingAround",
-    "description": "Worming Around Game",
+    "name": "Pass To The Left",
+    "short_name": "PassToTheLeft",
+    "description": "Pass To The Left Game",
     "scope": "/pass-to-the-left/",
     "start_url": "/pass-to-the-left/",
     "background-color": "#FFFFFF",
