@@ -421,7 +421,8 @@ button.js-start::after {
         display: none;
     }
     .background {
-        height: 175px;
+        display: none;
+        /* height: 175px; */
     }
     .progressbar.ui-progressbar, .progressbar2 {
         aspect-ratio: auto;
